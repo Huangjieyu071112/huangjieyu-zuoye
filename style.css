@@ -1,0 +1,273 @@
+/* 全局重置 & 基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+  background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.game-container {
+  max-width: 1000px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 2rem;
+  padding: 2rem;
+  box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+  perspective: 1000px; /* 3D 透视基础 */
+}
+
+/* 标题 & 控制区 */
+.game-header {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: 2.2rem;
+  background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.disk-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#disk-count {
+  width: 60px;
+  padding: 0.5rem;
+  border: 2px solid #dce7f0;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+#disk-slider {
+  width: 120px;
+}
+
+.stats {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2c5282;
+}
+
+.buttons button {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 0.8rem;
+  background: #1e3c72;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.buttons button:hover {
+  background: #2b5288;
+  transform: translateY(-2px);
+}
+
+.buttons button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 警告提示 */
+.warning {
+  display: none;
+  text-align: center;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: #fff3e0;
+  border-left: 6px solid #f39c12;
+  border-radius: 0.8rem;
+  color: #c05621;
+  animation: shakeWarning 0.3s ease, fadeOut 3s ease 1s forwards;
+}
+
+/* 3D 汉诺塔棋盘 */
+.hanoi-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  perspective: 800px;
+}
+
+.peg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  height: 300px;
+  cursor: pointer;
+}
+
+.peg-base {
+  width: 180px;
+  height: 20px;
+  background: linear-gradient(145deg, #8b5a2b, #a06c3b);
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transform: rotateX(70deg);
+}
+
+.peg-pole {
+  width: 12px;
+  height: 250px;
+  background: linear-gradient(90deg, #7f8c8d, #bdc3c7);
+  border-radius: 6px;
+  position: absolute;
+  top: 0;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.disk-stack {
+  position: absolute;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  height: 240px;
+  justify-content: flex-end;
+}
+
+/* 圆盘样式 (3D 效果) */
+.disk {
+  height: 30px;
+  border-radius: 15px;
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.3s ease;
+}
+
+.disk::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 不同大小圆盘的宽度 & 颜色 */
+.disk-1 { width: 60px; background: linear-gradient(90deg, #e74c3c, #c0392b); }
+.disk-2 { width: 80px; background: linear-gradient(90deg, #e67e22, #d35400); }
+.disk-3 { width: 100px; background: linear-gradient(90deg, #f1c40f, #f39c12); }
+.disk-4 { width: 120px; background: linear-gradient(90deg, #2ecc71, #27ae60); }
+.disk-5 { width: 140px; background: linear-gradient(90deg, #3498db, #2980b9); }
+.disk-6 { width: 160px; background: linear-gradient(90deg, #9b59b6, #8e44ad); }
+.disk-7 { width: 170px; background: linear-gradient(90deg, #1abc9c, #16a085); }
+.disk-8 { width: 180px; background: linear-gradient(90deg, #34495e, #2c3e50); }
+
+/* 选中圆盘的悬浮效果 */
+.disk.selected {
+  transform: translateZ(20px) scale(1.05);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* 胜利弹窗 */
+.victory-modal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 2rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  animation: glowWin 1s infinite alternate;
+}
+
+.victory-modal h2 {
+  font-size: 2rem;
+  color: #1e3c72;
+  margin-bottom: 1rem;
+}
+
+.victory-modal p {
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.victory-modal button {
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 0.8rem;
+  background: #f39c12;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.victory-modal button:hover {
+  background: #e67e22;
+}
+
+/* 动画定义 */
+@keyframes shakeWarning {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes glowWin {
+  from { box-shadow: 0 0 20px rgba(243, 156, 18, 0.5); }
+  to { box-shadow: 0 0 30px rgba(243, 156, 18, 0.8); }
+}
+
+@keyframes diskFloat {
+  0%, 100% { transform: translateZ(10px); }
+  50% { transform: translateZ(20px); }
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+  .hanoi-board {
+    gap: 1rem;
+  }
+  .peg-base {
+    width: 120px;
+  }
+  .disk-8 {
+    width: 140px;
+  }
+  .game-container {
+    padding: 1.5rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+}
